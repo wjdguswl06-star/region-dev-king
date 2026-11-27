@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리나라 지역 개발왕</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 이야기책처럼 한 화면에 한 가지 — 4학년이 크게 읽고 고르는 투자 게임
+   IDEA: 시대를 넘기며 읽는 그림책 + 팝업 투자 통지서
+   PICTURE: 직접 그린 지역 풍경, 옆에 '실제 사진 보기' 버튼
+   COLOUR and TYPE: 깊은 바다 파랑 판, 흰 카드, 금화 노랑, 환경 초록 / Jua + Noto Sans KR
+   LAYOUT: 위 상태줄, 가운데 한 장짜리 이야기 카드, 팝업은 화면 가운데 */
+:root{color-scheme:light dark;--bg:light-dark(#0f4c81,#071a30);--card:light-dark(#ffffff,#10294a);--ink:light-dark(#13283d,#eef4fa);--mute:light-dark(#4b6275,#b1c3d4);--line:light-dark(#d6e2ec,#2a4d73);--soft:light-dark(#eef5fb,#0b2240);--gold:#ffc83d;--goldink:#4a3500;--green:light-dark(#1f7f38,#5ad27a);--red:light-dark(#cc3434,#ff7a7a);--blue:light-dark(#1f6fc0,#6fb2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,h3,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.2;margin:0}
+button,a.btn{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);color:#fff;padding:10px max(4vw,14px);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.top h1{font-size:24px}
+.hud{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:4px 12px;display:flex;align-items:center;gap:8px;color:#fff}
+.pill .lab{font-size:14px;opacity:.85}
+.pill b{font-family:Jua;font-weight:400;font-size:21px;white-space:nowrap}
+#money{color:var(--gold)}
+.meter{width:80px;height:10px;border-radius:9px;background:rgba(255,255,255,.22);overflow:hidden}
+.meter i{display:block;height:100%;background:#5fd47a;transition:width .5s}
+button.pill{min-height:44px;font-family:Jua;font-size:18px}
+.stage{max-width:900px;margin:22px auto 60px;padding:0 max(3vw,12px)}
+.card{background:var(--card);border-radius:26px;padding:clamp(20px,4vw,40px);box-shadow:0 14px 36px rgba(0,0,0,.28)}
+.center{text-align:center}
+.era{display:inline-block;background:var(--gold);color:var(--goldink);font-family:Jua;font-size:clamp(22px,3vw,28px);padding:6px 20px;border-radius:14px;margin-bottom:16px}
+.big{font-size:clamp(28px,4.4vw,44px)}
+.lead{font-size:clamp(20px,2.4vw,24px);margin:12px auto 0;max-width:34em}
+.ask{font-family:Jua;font-size:clamp(24px,3.4vw,34px);color:var(--blue);margin:18px 0 22px}
+.pic{position:relative;margin:18px auto 0;max-width:640px}
+.scene{display:block;width:100%;height:auto;border-radius:18px;aspect-ratio:16/9}
+a.photo{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:99px;background:light-dark(#13283d,#e8f1fa);color:light-dark(#fff,#13283d);font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap}
+.pic a.photo{position:absolute;right:10px;bottom:10px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+a.photo svg{width:18px;height:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;border:0;border-radius:16px;padding:10px 28px;background:var(--blue);color:#fff;font-family:Jua;font-size:23px;text-decoration:none}
+.btn.gold{background:var(--gold);color:var(--goldink)}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn:hover{filter:brightness(1.08)}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:24px}
+.chip-s{display:inline-block;font-size:15px;font-weight:700;padding:3px 14px;border-radius:99px;background:var(--soft);color:var(--mute)}
+.qhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-bottom:10px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:22px}
+.opt{position:relative;border:3px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;background:var(--card)}
+.opt .pic{margin:0;max-width:none}.opt .scene{border-radius:0}
+.ob{padding:14px 18px 18px;display:flex;flex-direction:column;flex:1}
+.oh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.oh h3{font-size:32px}
+.tag{font-size:15px;font-weight:700;padding:3px 12px;border-radius:99px;background:light-dark(#e1f2da,#1c4a2a);color:var(--green);white-space:nowrap}
+.sub{margin:0;color:var(--mute);font-size:16px}
+.opt ul{margin:10px 0 16px;padding-left:22px;font-size:18px;flex:1}
+.opt li{margin:4px 0}
+.opt .btn{font-size:20px;padding:10px 14px}.opt.out{opacity:.5}.opt.out .btn{background:var(--mute)}
+.stamp{position:absolute;top:16px;left:16px;transform:rotate(-10deg);border:4px solid var(--red);color:var(--red);font-family:Jua;font-size:30px;padding:0 14px;border-radius:12px;background:var(--card)}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(4,16,30,.62);display:grid;place-items:center;padding:16px;overflow-y:auto}
+.mo{background:var(--card);border-radius:28px;width:min(620px,100%);padding:clamp(22px,4vw,38px);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.45);animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:none;opacity:1}}
+.banner{font-family:Jua;font-size:clamp(36px,6vw,54px);line-height:1.1;margin:-4px 0 8px}
+.banner.ok{color:#d99a00}.banner.no{color:var(--red)}
+.coin{font-family:Jua;font-size:clamp(34px,6vw,52px);color:#d99a00;line-height:1.15}
+.terms{display:grid;gap:10px;margin:18px 0 4px;text-align:left}
+.terms div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;border-radius:16px;font-size:20px}
+.terms .p{background:light-dark(#e1f2da,#123d22)}.terms .m{background:light-dark(#fbe2e2,#47191c)}
+.terms b{font-family:Jua;font-weight:400;font-size:26px;white-space:nowrap}
+.plus{color:var(--green)}.minus{color:var(--red)}
+.why{font-size:20px;margin:10px 0 14px}
+.ledger{background:var(--soft);border-radius:16px;padding:10px 18px;text-align:left;font-size:18px}
+.ledger div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+.ledger b{white-space:nowrap}
+.tip{font-size:16px;color:var(--mute);margin:12px 0 0}
+.ba{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;margin-top:18px}
+.ba .pic{margin:0}
+.ba .cap{font-family:Jua;font-size:22px;text-align:center;margin-top:6px}
+.ba .arr{font-family:Jua;font-size:40px;color:var(--gold)}
+.lbl{display:inline-block;font-size:16px;font-weight:700;padding:3px 14px;border-radius:99px}
+.lbl.s{background:light-dark(#dceaf8,#1d3f66);color:var(--blue)}.lbl.p{background:light-dark(#e1f2da,#1c4a2a);color:var(--green)}.lbl.m{background:light-dark(#fbe2e2,#4d1f22);color:var(--red)}
+.sentence{font-size:clamp(23px,3.2vw,30px);line-height:1.9;margin:18px 0 8px}
+.blank{display:inline-block;min-width:4.6em;padding:0 10px;border-bottom:4px dashed var(--blue);font-family:Jua;color:var(--blue);line-height:1.4}
+.blank.cur{background:light-dark(#fff3c7,#4a3a07);border-bottom-color:#d99a00;border-radius:8px 8px 0 0}
+.blank.f{border-bottom:4px solid var(--green);color:var(--green)}
+.shake{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.chips{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px}
+.chip{min-height:56px;min-width:120px;padding:6px 22px;border-radius:16px;border:3px solid var(--blue);background:var(--card);color:var(--blue);font-family:Jua;font-size:24px}
+.chip:hover{background:var(--soft)}
+.good{font-family:Jua;font-size:26px;color:var(--green);margin-top:14px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:16px}
+.dots i{width:11px;height:11px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--blue)}
+.alert{font-family:Jua;font-size:clamp(24px,3.4vw,30px);color:var(--red)}
+.eo{display:grid;gap:14px;margin-top:20px}
+.eo button{text-align:left;min-height:64px;border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:14px 20px;font-size:20px}
+.eo button:hover{border-color:var(--blue);background:var(--soft)}
+.deltas{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.deltas span{font-family:Jua;font-size:24px;padding:6px 16px;border-radius:14px;background:var(--soft)}
+.map{max-width:380px;margin:12px auto 0}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:22px 0 4px;padding:0;list-style:none;text-align:left}
+.rules li{background:var(--soft);border-radius:16px;padding:14px 16px;font-size:17px}
+.rules b{display:block;font-family:Jua;font-weight:400;font-size:22px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:20px 0}
+.stats div{background:var(--soft);border-radius:16px;padding:12px 16px}
+.stats span{font-size:15px;color:var(--mute)}.stats b{display:block;font-family:Jua;font-weight:400;font-size:24px}
+table{width:100%;border-collapse:collapse;font-size:16px;margin:8px 0 20px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute)}td.n{text-align:right;white-space:nowrap}
+.att{padding-left:22px;text-align:left}.att li{margin:6px 0}
+textarea{width:100%;min-height:96px;font:18px/1.5 "Noto Sans KR",sans-serif;border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--card);color:var(--ink)}
+h3.sec{font-size:26px;margin-top:22px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:30;display:grid;gap:6px;pointer-events:none}
+#toast div{background:var(--gold);color:var(--goldink);font-family:Jua;font-size:22px;padding:8px 22px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:up 1.8s forwards;white-space:nowrap}
+#toast div.m{background:var(--red);color:#fff}#toast div.e{background:#2f9e4a;color:#fff}
+@keyframes up{0%{opacity:0;transform:translateY(10px)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.mo,#toast div,.shake{animation:none}.meter i{transition:none}}
+@media(max-width:600px){body{font-size:18px}.top h1{font-size:20px}.meter{width:56px}.ba{grid-template-columns:minmax(0,1fr)}.ba .arr{text-align:center;transform:rotate(90deg)}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{border:0;padding:2px 0}.stack td::before{content:attr(data-l)" · ";color:var(--mute);font-size:14px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6dbdf2"/><stop offset="1" stop-color="#d8f0ff"/></linearGradient>
+<linearGradient id="gW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fbcd6"/><stop offset="1" stop-color="#eef4f9"/></linearGradient>
+<linearGradient id="gS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f9be0"/><stop offset="1" stop-color="#1d67b0"/></linearGradient>
+</defs></svg>
+<header class="top">
+  <h1>우리나라 지역 개발왕</h1>
+  <div class="hud">
+    <div class="pill"><span class="lab">자산</span><b id="money"></b></div>
+    <div class="pill"><span class="lab">환경</span><div class="meter"><i id="envbar"></i></div><b id="env"></b></div>
+    <div class="pill"><b id="step"></b></div>
+    <button class="pill" data-act="map" type="button">지도</button>
+  </div>
+</header>
+<main class="stage"><section id="game" aria-live="polite"></section></main>
+<div id="modal"></div>
+<div id="toast"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const START=10000,RATE=0.25,BONUS=200;
+const PARTS={A:'자연환경을 이용해요',B:'촌락이 도시로 바뀌어요',C:'환경을 이용하는 올바른 태도'};
+/* ---------- 풍경 그림 ---------- */
+const house=(x,y,c='#e86a4a')=>`<g transform="translate(${x} ${y})"><rect x="-8" y="-9" width="16" height="11" fill="#fff6e6"/><path d="M-11 -8 L0 -17 L11 -8Z" fill="${c}"/><rect x="-2" y="-5" width="4" height="7" fill="#8a5a3a"/></g>`;
+const tree=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-1.5" y="-4" width="3" height="8" fill="#7a5233"/><circle cy="-10" r="8" fill="#3f8f45"/><circle cx="-3" cy="-12" r="3.5" fill="#62b05f"/></g>`;
+const BASE={
+ plain:w=>`<path d="M0 100 Q60 80 120 96 T240 90 T320 98 V180 H0Z" fill="${w?'#dfe9ee':'#b3dc8c'}"/><rect y="106" width="320" height="74" fill="${w?'#eef3f6':'#8cc860'}"/>`,
+ mountain:w=>`<path d="M-10 132 L60 40 L110 98 L172 28 L240 104 L292 52 L340 132Z" fill="${w?'#8aa3a6':'#7fb07a'}"/><path d="M-10 152 L52 92 L112 140 L182 82 L252 140 L302 100 L340 150 V180 H-10Z" fill="${w?'#6b8f78':'#4f9150'}"/>`,
+ sea:()=>`<rect y="96" width="320" height="84" fill="url(#gS)"/>`,
+ coast:w=>`<rect y="96" width="320" height="84" fill="url(#gS)"/><path d="M0 70 Q40 58 90 72 T170 76 L170 96 H0Z" fill="${w?'#c7d6da':'#9ccb7a'}"/><path d="M0 92 L160 92 Q192 110 180 140 Q170 165 206 180 H0Z" fill="${w?'#e3ebef':'#8cc860'}"/>`,
+ island:()=>`<rect y="96" width="320" height="84" fill="url(#gS)"/><ellipse cx="60" cy="102" rx="54" ry="16" fill="#6aae5a"/><ellipse cx="62" cy="96" rx="30" ry="14" fill="#4f9150"/><ellipse cx="250" cy="104" rx="44" ry="12" fill="#6aae5a"/><ellipse cx="170" cy="100" rx="22" ry="7" fill="#4f9150"/>`
+};
+const IT={
+ paddy:(b,w,c=['#a8d65a','#97c94e'])=>{let s='';for(let r=0;r<4;r++)for(let i=0;i<8;i++)s+=`<rect x="${i*40+(r%2)*14-10}" y="${114+r*16}" width="36" height="13" rx="2" fill="${c[(i+r)%2]}"/>`;return s},
+ gold:b=>IT.paddy(b,0,['#ecc94a','#dcb73c']),
+ river:()=>`<path d="M232 106 Q196 128 236 150 T214 182" stroke="#56aee6" stroke-width="10" fill="none"/>`,
+ houses:b=>[[40,112],[64,108],[268,112]].map(p=>house(p[0],b==='plain'?p[1]:p[1]+40)).join(''),
+ village:()=>house(40,96)+house(66,92,'#3c7fc4')+house(92,98)+house(120,94,'#d9a23a'),
+ boats:()=>[[230,128],[280,150]].map(([x,y])=>`<path d="M${x-14} ${y} h28 l-6 7 h-16z" fill="#fff"/><path d="M${x} ${y} v-16 l10 13z" fill="#ffd25a"/>`).join(''),
+ road:()=>`<path d="M150 180 L178 106 L190 106 L176 180Z" fill="#9aa3a8"/><path d="M164 176 L183 110" stroke="#fff" stroke-dasharray="6 6" stroke-width="2"/>`,
+ trees:b=>(b==='mountain'?[[30,150],[80,138],[140,150],[200,130],[270,146],[300,128]]:b==='coast'?[[20,128],[60,140],[110,132]]:[[20,104],[296,104]]).map(p=>tree(p[0],p[1])).join(''),
+ cabbage:()=>{let s='';for(let r=0;r<3;r++)for(let i=0;i<12;i++){const x=20+i*26+r*6,y=150+r*10-(Math.abs(x-182)<70?14-Math.abs(x-182)/6:0);s+=`<circle cx="${x}" cy="${y}" r="5" fill="#a5dc6e" stroke="#5e9e3a"/>`}return s},
+ bare:()=>`<path d="M150 108 L182 82 L214 108 L196 120 Z" fill="#b88a5a"/><path d="M40 112 L56 96 L74 112Z" fill="#b88a5a"/>`,
+ snow:()=>`<path d="M60 40 L48 56 L58 52 L66 58 L74 50Z M172 28 L158 46 L168 42 L176 48 L186 40Z M292 52 L282 64 L292 60 L302 66Z" fill="#fff"/><path d="M182 82 L160 180 H204 Z" fill="#f4f8fb"/><path d="M52 92 L30 180 H64Z" fill="#f4f8fb"/>`,
+ lift:()=>`<path d="M224 174 L186 88" stroke="#333" stroke-width="1.5"/>${[0.2,0.45,0.7].map(t=>`<rect x="${224-38*t-3}" y="${174-86*t}" width="6" height="5" fill="#e04848"/>`).join('')}`,
+ buoys:b=>{let s='';const x0=b==='island'?110:190;for(let r=0;r<4;r++){const y=124+r*13;s+=`<line x1="${x0}" y1="${y}" x2="310" y2="${y}" stroke="#ffffffaa"/>`;for(let x=x0;x<310;x+=16)s+=`<circle cx="${x}" cy="${y}" r="3.4" fill="#ff8a2a"/>`}return s},
+ factory:()=>`<rect x="18" y="74" width="62" height="26" fill="#8b96a0"/><path d="M18 74 l15 -10 v10 l15 -10 v10 l15 -10 v10 l17 -10 v10Z" fill="#6f7a84"/><rect x="88" y="50" width="9" height="50" fill="#a0423a"/><rect x="104" y="58" width="9" height="42" fill="#a0423a"/><rect x="122" y="80" width="44" height="20" fill="#9aa5ad"/><circle cx="144" cy="78" r="10" fill="#c3ccd2"/>`,
+ smoke:()=>`<g fill="#7d868c" opacity=".75"><circle cx="93" cy="42" r="7"/><circle cx="100" cy="30" r="9"/><circle cx="110" cy="18" r="11"/><circle cx="109" cy="50" r="6"/><circle cx="116" cy="38" r="8"/></g>`,
+ city:()=>[[24,40,26],[54,22,22],[80,48,20],[104,30,24],[132,54,18]].map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="${96-y}" fill="#6c86a6"/>${Array.from({length:Math.floor((90-y)/12)},(_,i)=>`<rect x="${x+4}" y="${y+6+i*12}" width="${w-8}" height="4" fill="#ffe7a0"/>`).join('')}`).join(''),
+ apts:()=>[30,74,118,186,230,274].map((x,i)=>{const y=i%2?50:36;let s=`<rect x="${x}" y="${y}" width="32" height="${104-y}" fill="#f1ede4" stroke="#b9b2a2"/>`;for(let r=y+8;r<98;r+=10)s+=`<rect x="${x+5}" y="${r}" width="22" height="4" fill="#7fb0d8"/>`;return s}).join(''),
+ park:()=>`<ellipse cx="160" cy="146" rx="70" ry="18" fill="#5fb4e8"/>${[[80,142],[96,160],[230,140],[248,158],[150,170]].map(p=>tree(p[0],p[1],.8)).join('')}`,
+ train:()=>`<rect y="168" width="320" height="4" fill="#666"/><rect x="190" y="156" width="80" height="13" rx="6" fill="#fff" stroke="#3366aa"/><rect x="196" y="159" width="64" height="4" fill="#3366aa"/>`,
+ festival:()=>`<path d="M20 60 Q160 90 300 60" stroke="#777" fill="none"/>${Array.from({length:12},(_,i)=>{const x=30+i*23,y=64+Math.sin(i/11*Math.PI)*14;return `<path d="M${x} ${y} l6 12 l6 -12z" fill="${['#e04848','#ffc83d','#2f86d6','#2f9e4a'][i%4]}"/>`}).join('')}`,
+ mud:()=>`<path d="M0 118 Q160 104 320 122 V180 H0Z" fill="#9b8160"/><path d="M60 180 Q120 150 200 140 T320 132" stroke="#5f9fd1" stroke-width="5" fill="none"/>`,
+ mudfill:()=>`<path d="M0 104 H320 V180 H0Z" fill="#a9a9a2"/><path d="M0 104 H320" stroke="#777" stroke-width="3"/>`,
+ reeds:()=>{let s='';for(let i=0;i<70;i++){const x=(i*47)%320,y=150+(i*13)%28;s+=`<path d="M${x} ${y} q2 -10 ${i%2?3:-3} -16" stroke="${i%3?'#c9a24e':'#a8823a'}" stroke-width="2" fill="none"/>`}return s},
+ birds:()=>[[60,30],[90,22],[120,36],[200,26],[230,40]].map(([x,y])=>`<path d="M${x-7} ${y} q7 -6 7 0 q0 -6 7 0" stroke="#24384d" stroke-width="2" fill="none"/>`).join(''),
+ deck:()=>`<path d="M20 180 L120 142 L300 150" stroke="#8a5a2a" stroke-width="7" fill="none"/><path d="M20 180 L120 142 L300 150" stroke="#d6a56a" stroke-width="3" stroke-dasharray="4 4" fill="none"/>`,
+ wall:()=>`<path d="M150 104 L320 104" stroke="#8a8f94" stroke-width="7"/>`,
+ tidal:()=>`<rect x="220" y="90" width="46" height="18" fill="#dfe6ea" stroke="#6f7a84"/>${[232,244,256].map(x=>`<circle cx="${x}" cy="118" r="5" fill="none" stroke="#fff" stroke-width="2"/>`).join('')}`,
+ murky:()=>`<rect y="108" width="320" height="72" fill="#6b6e2c" opacity=".7"/>`,
+ oreum:()=>`<path d="M10 96 Q48 44 90 96Z" fill="#6fae5a"/><path d="M70 96 Q112 56 150 96Z" fill="#5c9c4c"/><path d="M200 70 Q250 20 300 70Z" fill="#7f9aa0" opacity=".6"/>`,
+ trail:()=>`<path d="M0 150 Q60 120 110 130 T190 112" stroke="#fff" stroke-width="4" stroke-dasharray="7 6" fill="none"/>${tree(30,128,.8)}${tree(140,118,.8)}`,
+ hotels:()=>[[6,40],[40,26],[76,44],[110,30],[140,48]].map(([x,y])=>`<rect x="${x}" y="${y}" width="30" height="${100-y}" fill="#fff" stroke="#b7c0c6"/>${Array.from({length:Math.floor((92-y)/10)},(_,i)=>`<rect x="${x+4}" y="${y+5+i*10}" width="22" height="3" fill="#8cc3e8"/>`).join('')}`).join(''),
+ rides:()=>`<circle cx="70" cy="58" r="34" fill="none" stroke="#e04848" stroke-width="3"/>${Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return `<line x1="70" y1="58" x2="${70+34*Math.cos(a)}" y2="${58+34*Math.sin(a)}" stroke="#e04848"/><circle cx="${70+34*Math.cos(a)}" cy="${58+34*Math.sin(a)}" r="4" fill="#ffc83d"/>`}).join('')}<path d="M60 96 L70 58 L80 96" stroke="#555" fill="none"/><path d="M100 96 Q120 40 140 80 T170 70" stroke="#2f86d6" stroke-width="3" fill="none"/>`,
+ haze:()=>`<rect width="320" height="180" fill="#8a8f80" opacity=".28"/>`,
+ winter:()=>''
+};
+function scene(code){const[base,its='']=code.split(':');const it=its?its.split(','):[];const w=it.includes('winter');
+ let s=`<svg class="scene" viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="url(#${w?'gW':'gD'})"/><circle cx="276" cy="30" r="15" fill="${w?'#fff':'#ffd95a'}"/>`+BASE[base](w);
+ it.forEach(k=>{if(IT[k])s+=IT[k](base,w)});return s+'</svg>'}
+
+/* ---------- 지역 정보 ---------- */
+const R={
+ 김제:{sub:'전라북도',tag:'넓은 들',sc:'plain:paddy,river,houses',feats:['끝이 안 보일 만큼 넓고 평평한 들(호남평야)이 있어요','논에 물을 대기 좋은 강이 흘러요','논과 밭이 많아요'],ll:[126.88,35.8]},
+ 평창:{sub:'강원도',tag:'높은 산',sc:'mountain:trees',feats:['높은 산이 많고, 해발 700m가 넘는 높은 땅도 있어요','평평한 땅이 좁고 비탈이 많아요','여름에도 서늘하고 겨울엔 눈이 많이 와요'],ll:[128.6,37.6]},
+ 완도:{sub:'전라남도',tag:'섬과 바다',sc:'island:boats',feats:['크고 작은 섬이 많아 파도가 잔잔해요','바닷물이 깨끗해요','넓은 들과 강이 적어요'],ll:[126.75,34.32]},
+ 이천:{sub:'경기도',tag:'들',sc:'plain:paddy,houses,road',feats:['넓은 들이 있고 쌀이 유명해요','바다에서 멀리 떨어져 있어요','서울과 가까워요'],ll:[127.44,37.27]},
+ 부산:{sub:'경상남도의 바닷가',tag:'항구 도시',sc:'coast:city,boats',feats:['큰 항구가 있는 바닷가 도시예요','겨울이 따뜻한 편이에요','사람이 많이 살아요'],ll:[129.07,35.18]},
+ 울산:{sub:'1960년대 경상남도',tag:'바닷가',sc:'coast:village,boats',feats:['바다와 닿아 큰 배가 드나드는 항구를 만들기 좋아요','공장을 지을 넓고 평평한 땅이 있어요','작은 어촌과 농촌 마을이 있었어요'],ll:[129.31,35.54]},
+ 포항:{sub:'경상북도',tag:'바닷가',sc:'coast:village,boats,trees',feats:['바다와 닿아 원료를 실은 큰 배가 들어오기 좋아요','바닷가에 넓고 평평한 땅이 있어요','작은 어촌이었어요'],ll:[129.36,36.02]},
+ 동탄:{sub:'경기도 화성시',tag:'도시 근처의 들',sc:'plain:paddy,houses,road',feats:['넓고 평평한 논밭이 있어요','서울·수원과 가까워요','고속도로가 지나 오가기 편해요'],ll:[127.07,37.2]},
+ 순천만:{ll:[127.5,34.88]},시화호:{ll:[126.72,37.3]},제주:{ll:[126.55,33.38]}
+};
+
+/* ---------- 단계 ---------- */
+const ST=[
+{part:'A',year:'1970년대',title:'쌀 생산 단지',invest:2000,profit:2000,
+ mission:'사람들이 먹을 쌀이 많이 필요해요. 2,000만 원으로 큰 쌀 생산 단지를 만들어 보세요!',
+ opts:[{k:'김제',ok:1},{k:'평창',why:'평창은 산이 많고 비탈져서 넓은 논을 만들기 어려웠어요. 쌀을 조금밖에 거두지 못했어요.'},{k:'완도',why:'완도는 섬이 많아 넓은 들과 논에 댈 물(강)이 부족했어요.'}],
+ win:'김제는 넓고 평평한 들과 물을 대기 좋은 강이 있어 논농사에 알맞아요. 황금빛 논에서 쌀을 많이 거두었어요!',
+ before:['1960년대','plain:paddy,river,houses'],after:['오늘날','plain:gold,river,houses,festival'],
+ sent:[['s','김제는 쌀이 많이 나는 우리나라 대표 {곡창 지대}가 되었어요.'],['p','넓은 들을 자랑하는 지평선 {축제}가 열려 관광객이 찾아와요.'],['m','농약과 비료를 너무 많이 쓰면 {흙}과 물이 오염될 수 있어요.'],['m','젊은 사람들이 도시로 떠나 농사지을 {일손}이 부족해졌어요.']],
+ dis:['공장','눈','전복'],
+ envQ:'쌀을 더 많이 거두고 싶어요. 어떤 방법으로 농사를 지을까요?',
+ envO:[{t:'농약과 비료를 듬뿍 뿌려 수확량 늘리기',m:500,e:-10,fb:'쌀은 더 거뒀지만 논의 흙과 물이 오염되고 메뚜기와 개구리가 사라졌어요.'},
+  {t:'우렁이·오리 농법 같은 친환경 농사 짓기',m:-200,e:10,fb:'우렁이와 오리가 잡초와 벌레를 먹어 농약을 덜 써요. 돈은 조금 들었지만 땅과 물이 건강해졌어요.'},
+  {t:'논 일부를 메워 큰 창고와 주차장 짓기',m:300,e:-10,fb:'창고 덕분에 돈은 벌었지만 논이 줄어 쌀도, 논에 사는 생물도 줄었어요.'}]},
+{part:'A',year:'1960~70년대',title:'여름 배추밭(고랭지 농업)',invest:2000,profit:2500,
+ mission:'여름에는 날씨가 더워 배추가 잘 자라지 않아요. 2,000만 원으로 여름에도 배추를 키울 밭을 만들어 보세요!',
+ opts:[{k:'평창',ok:1},{k:'김제',why:'김제는 낮고 평평한 들이라 여름에 무척 더워요. 배추가 더위에 물러 버렸어요.'},{k:'완도',why:'완도에는 높고 서늘한 땅이 없고 여름이 더워 배추가 잘 자라지 못했어요.'}],
+ win:'평창 대관령은 높은 곳이라 여름에도 서늘해요. 다른 곳에서 키우기 어려운 여름 배추가 잘 자랐어요!',
+ before:['1950년대','mountain:trees'],after:['오늘날','mountain:cabbage,bare'],
+ sent:[['s','높고 서늘한 곳에서 채소를 키우는 것을 {고랭지} 농업이라고 해요.'],['p','온 국민이 여름에도 신선한 {배추}를 먹을 수 있게 되었어요.'],['m','비가 많이 오면 산비탈 밭의 흙이 쓸려 내려가 강물이 {흙탕물}이 돼요.'],['m','밭을 만들려고 나무를 베어 {숲}이 줄었어요.']],
+ dis:['갯벌','공장','쌀'],
+ envQ:'비가 올 때마다 밭의 흙이 강으로 쓸려 내려가요. 어떻게 할까요?',
+ envO:[{t:'산을 더 깎아 밭을 넓히기',m:500,e:-15,fb:'밭은 넓어졌지만 흙이 더 많이 쓸려 내려가 강이 흙탕물이 되었어요.'},
+  {t:'밭 둘레에 풀과 나무를 심고, 흙탕물을 가라앉히는 웅덩이(침사지) 만들기',m:-300,e:15,fb:'풀과 나무뿌리가 흙을 붙잡아 주고 웅덩이가 흙을 걸러 강물이 맑아졌어요.'},
+  {t:'그냥 두기',m:0,e:-5,fb:'해마다 흙이 조금씩 사라져 밭도 약해지고 강물도 탁해졌어요.'}]},
+{part:'A',year:'1990년대',title:'전복 양식장',invest:2500,profit:3000,
+ mission:'바다에서 귀한 전복을 키워 팔고 싶어요. 2,500만 원으로 전복 양식장을 만들어 보세요!',
+ opts:[{k:'완도',ok:1},{k:'평창',why:'평창은 산으로 둘러싸인 곳이라 바다가 없어요. 양식장을 만들 수 없었어요.'},{k:'이천',why:'이천은 바다에서 멀리 떨어져 있어요. 바닷물이 없어 전복을 키울 수 없었어요.'}],
+ win:'완도는 섬이 많아 파도가 잔잔하고 바닷물이 깨끗해요. 전복의 먹이인 미역과 다시마도 잘 자랐어요!',
+ before:['1980년대','island:boats'],after:['오늘날','island:buoys,boats'],
+ sent:[['s','완도는 우리나라에서 {전복}이 가장 많이 나는 곳이 되었어요.'],['p','{어민}들의 소득이 늘고 바닷가 마을에 활기가 생겼어요.'],['m','양식장이 너무 빽빽하면 먹이 찌꺼기 때문에 바다가 {오염}돼요.'],['m','태풍이 오면 바다 위 양식장이 큰 {피해}를 입기도 해요.']],
+ dis:['고랭지','눈','아파트'],
+ envQ:'양식장을 더 늘리면 돈을 더 벌 수 있어요. 어떻게 할까요?',
+ envO:[{t:'바다를 빈틈없이 양식장으로 채우기',m:600,e:-15,fb:'바닷물이 잘 흐르지 못해 바다가 더러워지고 전복도 병에 걸렸어요.'},
+  {t:'양식장 사이를 넓히고, 몇 해씩 쉬는 바다(휴식년)를 두기',m:-200,e:15,fb:'바닷물이 잘 흘러 깨끗해지고 전복이 튼튼하게 자랐어요.'},
+  {t:'먹이를 더 많이 뿌려 빨리 키우기',m:200,e:-10,fb:'남은 먹이가 바닷속에서 썩어 바다가 오염되었어요.'}]},
+{part:'A',year:'1975년~2018년',title:'스키장과 동계 올림픽',invest:3000,profit:4000,
+ mission:'겨울에 즐길 스키장을 만들고, 언젠가 세계적인 겨울 스포츠 대회도 열고 싶어요. 3,000만 원을 투자해 보세요!',
+ opts:[{k:'평창',ok:1,sc:'mountain:winter,snow'},{k:'김제',why:'김제는 평평한 들이라 스키를 탈 비탈이 없고 눈도 적게 와요.'},{k:'부산',why:'부산은 겨울이 따뜻해 눈이 거의 오지 않아요. 스키장을 운영하기 어려웠어요.'}],
+ win:'평창은 높은 산이 많고 겨울에 눈이 많이 와요. 1975년 스키장이 생겼고, 2018년에는 동계 올림픽이 열렸어요!',
+ before:['1960년대','mountain:winter,snow,trees'],after:['2018년','mountain:winter,snow,lift,bare,train'],
+ sent:[['s','평창은 세계적인 겨울 {관광} 도시로 이름을 알렸어요.'],['p','고속철도(KTX)와 새 도로가 생겨 {교통}이 편리해졌어요.'],['m','스키장과 경기장을 지으려고 산의 {나무}를 많이 베었어요.'],['m','관광객이 몰려 {쓰레기}가 크게 늘었어요.']],
+ dis:['양식장','쌀','공장'],
+ envQ:'대회가 끝났어요. 나무를 베어 낸 산비탈을 어떻게 할까요?',
+ envO:[{t:'산을 더 깎아 새 스키장을 또 짓기',m:700,e:-20,fb:'숲이 더 사라져 동물들이 살 곳을 잃고, 비가 오면 산사태 위험이 커졌어요.'},
+  {t:'나무를 다시 심어 숲으로 되돌리기(복원)',m:-400,e:15,fb:'시간은 오래 걸리지만 숲이 다시 자라 동물들이 돌아올 수 있어요.'},
+  {t:'경기장을 그대로 비워 두기',m:-100,e:-5,fb:'쓰지 않는 시설을 관리하느라 돈이 들고, 숲도 돌아오지 않았어요.'}]},
+{part:'B',year:'1960~70년대',title:'큰 공장(공업 단지)',invest:3000,profit:5000,
+ mission:'나라가 발전하려면 큰 공장이 필요해요. 3,000만 원으로 배와 자동차, 기름을 만드는 공업 단지를 지어 보세요!',
+ opts:[{k:'울산',ok:1},{k:'평창',why:'평창은 산이 많아 큰 공장을 지을 평평한 땅이 부족했어요. 무거운 원료와 제품을 실어 나를 항구도 없었어요.'},{k:'완도',why:'완도는 섬이라 큰 공장을 지을 넓은 땅이 없고 육지와 오가기 불편했어요.'}],
+ win:'울산은 바다와 닿아 큰 배가 드나들기 좋고, 공장을 지을 넓은 땅이 있었어요. 1962년 공업 지구로 정해져 큰 공장들이 들어섰어요!',
+ before:['1950년대','coast:village,boats'],after:['1990년대','coast:factory,smoke,city,haze,boats'],
+ sent:[['s','바닷가 작은 마을이던 울산은 {공업}이 발달하며 큰 {도시}가 되었어요.'],['p','{일자리}가 많아져 사람들이 모여들었고, 인구가 빠르게 늘어 1997년 {광역시}가 되었어요.'],['m','공장 굴뚝 연기 때문에 {대기 오염}이 심해졌어요.'],['m','공장 폐수가 흘러들어 태화강의 {생태계}가 파괴되었어요.']],
+ dis:['농촌','섬','고랭지'],
+ envQ:'태화강이 더러워져 물고기가 살 수 없어요. 어떻게 할까요?',
+ envO:[{t:'강가에 공장을 더 짓기',m:800,e:-20,fb:'공장은 늘었지만 강은 더 더러워지고 냄새가 심해졌어요.'},
+  {t:'폐수 처리 시설을 짓고 태화강 살리기',m:-500,e:20,fb:'강이 깨끗해져 연어가 돌아왔어요. 강가에는 시민들이 쉬는 정원(태화강 국가정원)이 생겼어요.'},
+  {t:'더러운 물을 바다로 바로 흘려보내기',m:200,e:-15,fb:'강은 조금 나아 보였지만 이번에는 바다가 오염되었어요.'}]},
+{part:'B',year:'1960~70년대',title:'제철소(철을 만드는 공장)',invest:4000,profit:5000,
+ mission:'배와 자동차를 만들려면 철이 필요해요. 철광석과 석탄은 외국에서 배로 들여와야 해요. 4,000만 원으로 제철소를 지어 보세요!',
+ opts:[{k:'포항',ok:1},{k:'평창',why:'평창은 바다가 없고 산이 많아, 외국에서 배로 들여온 무거운 원료를 옮기기 어려웠어요.'},{k:'이천',why:'이천은 바다에서 멀어 배로 원료를 들여올 수 없었어요. 원료를 옮기는 데 돈이 너무 많이 들었어요.'}],
+ win:'포항은 바다와 닿아 원료를 실은 큰 배가 바로 들어올 수 있고, 바닷가에 넓은 땅이 있었어요. 1968년 공사를 시작해 1973년 첫 쇳물이 나왔어요!',
+ before:['1960년대','coast:village,boats,trees'],after:['오늘날','coast:factory,smoke,haze,city'],
+ sent:[['s','작은 어촌이던 포항은 {철강} 공업이 발달하며 큰 도시가 되었어요.'],['p','포항에서 만든 철로 배와 자동차를 만드는 다른 {공장}들도 함께 발전했어요.'],['m','바다를 메워 공장을 지으면서 바닷가 {생물}이 살 곳을 잃었어요.'],['m','공장에서 나오는 {미세 먼지}가 공기를 더럽혀요.']],
+ dis:['전복','배추','축제'],
+ envQ:'공장 주변 마을 사람들이 먼지 때문에 힘들어해요. 어떻게 할까요?',
+ envO:[{t:'바다를 더 메워 공장 넓히기',m:700,e:-15,fb:'공장은 커졌지만 먼지도 늘고 바닷가 생물이 더 줄었어요.'},
+  {t:'공장과 마을 사이에 숲(녹지)을 만들고 먼지 줄이는 장치 달기',m:-500,e:15,fb:'나무가 먼지를 막아 주고, 장치 덕분에 공기가 맑아졌어요.'},
+  {t:'마을 사람들에게 다른 곳으로 이사 가라고 하기',m:0,e:-10,fb:'먼지 문제는 그대로이고 사람들의 불만만 커졌어요.'}]},
+{part:'B',year:'2000년대',title:'신도시 건설',invest:5000,profit:7000,
+ mission:'서울과 수도권에 사람이 너무 많아 살 집이 부족해요. 5,000만 원으로 많은 사람이 살 신도시를 만들어 보세요!',
+ opts:[{k:'동탄',ok:1},{k:'완도',why:'완도는 큰 도시와 멀리 떨어진 섬이라 출퇴근하기 어려웠어요. 이사 오는 사람이 적었어요.'},{k:'평창',why:'평창은 산이 많아 아파트를 지을 평평한 땅이 부족하고, 서울과 멀어 출퇴근하기 어려웠어요.'}],
+ win:'동탄은 넓고 평평한 땅이 있고 서울·수원과 가까워 오가기 편해요. 2000년대에 신도시가 만들어져 많은 사람이 이사 왔어요!',
+ before:['1990년대','plain:paddy,houses,trees'],after:['오늘날','plain:apts,park,train'],
+ sent:[['s','논밭이 많던 {농촌} 마을 동탄은 아파트와 학교가 들어서며 {신도시}가 되었어요.'],['p','SRT 동탄역이 생겨 서울까지 {이동}이 편리해졌어요.'],['p','학교, 도서관, 병원 같은 {편의 시설}이 많아졌어요.'],['m','논밭과 숲이 사라져 동물들이 사는 {서식지}가 줄었어요.'],['m','자동차가 많아져 출퇴근 시간에 {교통 체증}이 생겼어요.']],
+ dis:['어촌','양식장'],
+ envQ:'아파트를 더 지을 땅이 필요해요. 남은 숲과 물길을 어떻게 할까요?',
+ envO:[{t:'숲을 모두 없애고 아파트 더 짓기',m:800,e:-20,fb:'집은 늘었지만 쉴 곳이 없는 답답한 도시가 되었고 동물들도 사라졌어요.'},
+  {t:'숲을 지키고 큰 호수 공원과 산책길 만들기',m:-500,e:20,fb:'주민들이 쉬어 갈 공원이 생기고, 새와 동물들도 살 곳을 지켰어요.'},
+  {t:'숲 절반을 없애고 도로를 넓히기',m:300,e:-5,fb:'차는 조금 빨라졌지만 숲이 줄어 여름이 더 더워졌어요.'}]},
+{part:'C',year:'2000년대',title:'순천만 갯벌 개발',invest:3000,profit:4000,reg:'순천만',place:'전라남도 순천만',
+ mission:'순천만에는 넓은 갯벌과 갈대숲이 있어요. 3,000만 원으로 이곳에서 돈을 벌 개발 방법을 골라 보세요.',
+ opts:[{name:'갯벌을 메워 공장 짓기',sc:'coast:mudfill,factory,smoke',desc:'갯벌을 흙으로 덮어 넓은 땅을 만들고 공장을 지어요.',why:'갯벌을 메우자 게와 짱뚱어, 철새가 사라졌어요. 주민들의 반대와 환경 문제로 사업이 멈췄어요.',envFail:10},
+  {name:'갯벌과 갈대숲을 지키며 생태 관광하기',sc:'coast:mud,reeds,deck,birds',desc:'자연을 그대로 두고, 관광객이 갈대숲과 철새를 구경하게 해요.',ok:1},
+  {name:'갈대숲을 밀고 큰 놀이공원 짓기',sc:'coast:mud,rides',desc:'갈대숲 자리에 놀이기구를 세워 관광객을 모아요.',why:'갈대숲이 사라지자 철새가 떠났고, 놀이공원은 다른 도시와 다를 게 없어 손님이 적었어요.',envFail:10}],
+ win:'순천만은 갯벌과 갈대숲을 지켜 생태 관광지가 되었어요. 2006년 람사르 습지로 등록되었고, 철새와 갈대를 보러 관광객이 몰려왔어요!',
+ before:['1990년대','coast:mud,reeds,birds'],after:['오늘날','coast:mud,reeds,deck,birds'],
+ sent:[['s','갯벌은 더러운 물을 걸러 주어 ‘자연의 {콩팥}’이라고 불려요.'],['p','갈대숲과 {철새}를 보러 해마다 많은 관광객이 찾아와요.'],['p','관광객이 늘어 주변 마을 사람들의 {소득}이 늘었어요.'],['m','관광객이 몰리면 소음과 {쓰레기} 때문에 철새가 놀라 떠날 수 있어요.']],
+ dis:['공장','눈','배추'],
+ envQ:'관광객이 늘면서 철새가 쉴 곳이 위협받고 있어요. 어떻게 할까요?',
+ envO:[{t:'갈대밭 옆에 관광버스 주차장을 넓게 만들기',m:400,e:-15,fb:'손님은 늘었지만 갈대밭이 줄고 철새들이 놀라 떠났어요.'},
+  {t:'논 위 전봇대를 뽑고, 관광객은 정해진 나무 데크 길로만 다니게 하기',m:-400,e:20,fb:'실제로 순천시는 흑두루미를 위해 전봇대를 뽑았어요. 철새가 더 많이 찾아오게 되었어요.'},
+  {t:'그대로 두기',m:0,e:-5,fb:'관광객이 아무 데나 다니면서 갯벌과 갈대숲이 조금씩 망가졌어요.'}]},
+{part:'C',year:'1994년~2011년',title:'시화호 되살리기',invest:4000,profit:4500,reg:'시화호',place:'경기도 화성·안산·시흥',
+ mission:'1994년 바다를 막아 만든 시화호의 물이 썩어 버렸어요! 우리 화성 가까이 있는 이 호수를 살리면서 돈도 버는 방법을 골라 보세요.',
+ opts:[{name:'호수를 흙으로 메워 땅으로 만들기',sc:'coast:wall,mudfill',desc:'썩은 호수를 흙으로 덮어 새 땅을 만들어요.',why:'오염된 물과 흙을 그대로 덮어 냄새와 오염이 계속되었어요. 땅을 만드는 데 돈만 많이 들었어요.',envFail:10},
+  {name:'수문을 열어 바닷물이 드나들게 하고 조력 발전소 짓기',sc:'coast:wall,tidal',desc:'밀물과 썰물이 드나들게 하고, 그 힘으로 전기를 만들어요.',ok:1},
+  {name:'물을 계속 가둬 두고 공장 물로 쓰기',sc:'coast:wall,murky,factory',desc:'바닷물을 막은 채로 호수 물을 공장에 보내요.',why:'갇힌 물은 더 썩어 공장에서도 쓸 수 없었어요. 물고기가 떼로 죽었어요.',envFail:10}],
+ win:'바닷물이 다시 드나들자 시화호 물이 깨끗해졌어요. 2011년에는 밀물과 썰물의 힘으로 전기를 만드는 조력 발전소가 세워졌어요!',
+ before:['1990년대 후반','coast:wall,murky'],after:['오늘날','coast:wall,tidal,reeds,birds'],
+ sent:[['s','바닷물이 드나들자 시화호의 물이 다시 {깨끗}해졌어요.'],['p','밀물과 썰물의 힘으로 만드는 {조력} 발전은 공기를 더럽히지 않아요.'],['p','물이 빠진 화성 쪽 땅에서 {공룡알} 화석이 발견되어 자연 학습장이 되었어요.'],['m','처음 바다를 막을 때 갯벌이 사라져 많은 바다 {생물}이 죽었어요.']],
+ dis:['스키','배추','아파트'],
+ envQ:'시화호 주변 도시와 공장에서 아직도 더러운 물이 흘러들어요. 어떻게 할까요?',
+ envO:[{t:'단속 없이 지금처럼 두기',m:300,e:-15,fb:'더러운 물이 계속 흘러들어 호수가 다시 탁해지기 시작했어요.'},
+  {t:'갈대 습지를 만들어 흘러드는 물을 자연스럽게 걸러 깨끗하게 하기',m:-400,e:20,fb:'실제로 시화호에는 갈대 습지 공원이 만들어져 물을 거르고, 새들의 쉼터가 되었어요.'},
+  {t:'호수 둘레에 높은 벽 세우기',m:-200,e:-5,fb:'돈은 들었지만 더러운 물은 그대로 흘러들었어요.'}]},
+{part:'C',year:'2000년대~오늘날',title:'제주 관광 개발',invest:5000,profit:6000,reg:'제주',place:'제주특별자치도',
+ mission:'아름다운 바다와 오름(작은 화산)이 있는 제주에 관광객이 많이 찾아와요. 5,000만 원으로 관광 사업을 해 보세요!',
+ opts:[{name:'바닷가에 큰 호텔과 리조트를 빽빽하게 짓기',sc:'coast:hotels,boats',desc:'바닷가를 따라 커다란 숙소를 잔뜩 지어요.',why:'아름다운 바닷가 경치가 건물에 가려지고, 하수와 쓰레기로 바다가 더러워졌어요. 관광객이 실망했어요.',envFail:10},
+  {name:'자연을 그대로 살린 걷기 길(올레길) 만들기',sc:'coast:oreum,trail,village',desc:'마을과 바닷가, 오름을 잇는 걷기 길을 만들어요.',ok:1},
+  {name:'오름을 깎아 대형 놀이공원 짓기',sc:'coast:rides',desc:'오름을 평평하게 깎아 놀이기구를 세워요.',why:'수천 년에 걸쳐 만들어진 오름이 망가졌어요. 주민 반대로 공사가 멈췄어요.',envFail:10}],
+ win:'2007년 자연을 그대로 살려 마을과 바닷가를 잇는 걷기 길(올레길)이 생겼어요. 걷기 여행이 큰 인기를 끌었어요!',
+ before:['2000년대 초','coast:oreum,village'],after:['오늘날','coast:oreum,trail,village'],
+ sent:[['s','제주는 자연을 지키며 즐기는 {생태 관광}으로 유명해졌어요.'],['p','걷는 길이 마을을 지나 작은 가게와 식당 주민들의 {수입}이 늘었어요.'],['m','관광객이 너무 많아져 {쓰레기}가 늘었어요.'],['m','사람들이 많이 오르내린 오름은 흙이 파이고 {풀}이 사라졌어요.']],
+ dis:['공장','양식장','고랭지'],
+ envQ:'많은 사람이 찾은 오름이 망가지고 있어요. 어떻게 할까요?',
+ envO:[{t:'오름에 계단과 매점을 더 짓기',m:400,e:-15,fb:'편해졌지만 오름이 더 깎이고 쓰레기가 늘었어요.'},
+  {t:'망가진 오름은 몇 년 쉬게 하고(휴식년제), 일회용품 줄이기 운동하기',m:-300,e:20,fb:'실제로 제주는 망가진 오름에 사람이 들어가지 못하게 하고 쉬게 하는 휴식년제를 하고 있어요.'},
+  {t:'관광객을 더 많이 받기',m:500,e:-20,fb:'돈은 벌었지만 오름과 바다가 버티지 못할 만큼 망가졌어요.'}]}
+];
+
+/* ---------- 이야기 장면 추가 정보 ---------- */
+const EX=[
+{need:'사람들이 먹을 쌀이 많이 필요해요.',ask:'어디에 쌀 생산 단지를 만들면 좋을까요?',pic:'plain:gold',bq:'김제 들판 옛날',aq:'김제 지평선 들판'},
+{need:'여름에는 날씨가 더워 배추가 잘 자라지 않아요.',ask:'여름에도 배추를 키우려면 어디에 밭을 만들면 좋을까요?',pic:'plain:cabbage',bq:'대관령 옛 모습',aq:'대관령 고랭지 배추밭'},
+{need:'바다에서 귀한 전복을 키워 팔고 싶어요.',ask:'어디에 전복 양식장을 만들면 좋을까요?',pic:'sea:buoys',bq:'완도 바다 풍경',aq:'완도 전복 양식장'},
+{need:'겨울에 즐길 스키장을 만들고, 언젠가 세계적인 겨울 스포츠 대회도 열고 싶어요.',ask:'어디에 스키장을 만들면 좋을까요?',pic:'mountain:winter,snow,lift',bq:'평창 대관령 설경',aq:'평창 동계올림픽 경기장'},
+{need:'나라가 발전하려면 배와 자동차, 기름을 만드는 큰 공장이 필요해요.',ask:'어디에 큰 공장을 지으면 좋을까요?',pic:'plain:factory,smoke',bq:'울산 1960년대 옛 모습',aq:'울산 공업단지'},
+{need:'배와 자동차를 만들려면 철이 필요해요. 철광석과 석탄은 외국에서 배로 들여와야 해요.',ask:'어디에 제철소를 지으면 좋을까요?',pic:'plain:factory,smoke',bq:'포항 영일만 옛날',aq:'포항제철소'},
+{need:'서울과 수도권에 사람이 너무 많아 살 집이 부족해요.',ask:'어디에 많은 사람이 살 신도시를 만들면 좋을까요?',pic:'plain:apts',bq:'동탄 개발 전 논밭',aq:'동탄 호수공원'},
+{need:'순천만에는 넓은 갯벌과 갈대숲이 있어요. 이곳에서 돈을 벌고 싶어요.',ask:'어떤 방법으로 개발하면 좋을까요?',pic:'coast:mud,reeds,birds',bq:'순천만 갯벌',aq:'순천만 갈대숲 흑두루미'},
+{need:'1994년 바다를 막아 만든 시화호의 물이 썩어 버렸어요! 우리 화성 가까이에 있는 호수예요.',ask:'호수를 살리면서 돈도 버는 방법은 무엇일까요?',pic:'coast:wall,murky',bq:'시화호 오염',aq:'시화호 조력발전소'},
+{need:'아름다운 바다와 오름(작은 화산)이 있는 제주에 관광객이 많이 찾아와요.',ask:'어떤 관광 사업을 하면 좋을까요?',pic:'coast:oreum,village',bq:'제주 오름',aq:'제주 올레길'}];
+ST.forEach((s,i)=>Object.assign(s,EX[i]));
+const RQ={김제:'김제 호남평야',평창:'평창 대관령 풍경',완도:'완도 섬 바다',이천:'이천 들판',부산:'부산 항구 풍경',울산:'울산 옛날 바닷가',포항:'포항 영일만',동탄:'화성 동탄 옛 논밭'};
+const CHAP={A:'들, 산, 바다… 지역마다 자연환경이 달라요. 자연환경에 알맞은 사업을 찾아 투자해 보세요.',B:'1960년대부터 우리나라 곳곳에 큰 공장과 도시가 생겨났어요. 작은 마을이 어떻게 도시로 바뀌는지 살펴보세요.',C:'개발하면 좋은 점도 있지만 문제도 생겨요. 이번에는 지역이 아니라 개발하는 방법을 골라야 해요.'};
+
+const CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const photo=q=>`<a class="photo" href="https://search.naver.com/search.naver?where=image&query=${encodeURIComponent(q)}" target="_blank" rel="noopener">${CAM}실제 사진 보기</a>`;
+const pic=(sc,q)=>`<div class="pic">${scene(sc)}${q?photo(q):''}</div>`;
+
+/* ---------- 상태 ---------- */
+let st;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function reset(){st={ph:'intro',modal:null,i:0,money:START,env:50,fails:0,failed:[],order:[],done:[],log:[],bonusAll:0}}
+const cur=()=>ST[st.i];
+const optsOf=s=>s.opts.map(o=>o.k?{...R[o.k],name:o.k,q:RQ[o.k],...o}:{tag:'개발 방법',sub:s.place,feats:[o.desc],...o});
+const okOpt=s=>optsOf(s).find(o=>o.ok);
+const won=m=>{m=Math.round(m);const n=m<0;m=Math.abs(m);const e=Math.floor(m/10000),r=m%10000;let s='';if(e)s+=e+'억'+(r?' ':'');if(r||!e)s+=r.toLocaleString('ko-KR')+'만';return(n?'-':'')+s+' 원'};
+const swon=v=>(v>0?'+':v<0?'-':'±')+won(Math.abs(v));
+const josa=w=>{const c=w.charCodeAt(w.length-1)-44032;return c>=0&&c%28?'은':'는'};
+const sg=v=>(v>0?'+':'')+v;
+function toast(t,c=''){const T=$('#toast');while(T.children.length>2)T.firstChild.remove();const d=document.createElement('div');d.textContent=t;d.className=c;T.append(d);setTimeout(()=>d.remove(),1900)}
+function addMoney(v,why){st.money+=v;if(v)toast((why?why+' ':'')+swon(v),v<0?'m':'')}
+function addEnv(v){st.env=Math.max(0,Math.min(100,st.env+v));if(v)toast('환경 점수 '+sg(v),v<0?'m':'e')}
+function goStage(){st.failed=[];st.order=shuffle([0,1,2]);const p=st.i===0||ST[st.i-1].part!==cur().part;st.ph=p?'chapter':'story'}
+
+/* ---------- 지도 ---------- */
+const OUT=[[126.15,37.72],[126.55,37.78],[126.7,37.95],[127.1,38.3],[127.55,38.32],[128.05,38.3],[128.35,38.6],[128.6,38.2],[128.9,37.8],[129.1,37.45],[129.35,37.05],[129.42,36.6],[129.4,36.1],[129.58,36.0],[129.45,35.75],[129.35,35.4],[129.1,35.12],[128.75,35.0],[128.45,34.85],[128.05,34.9],[127.75,34.72],[127.45,34.6],[127.2,34.5],[126.85,34.35],[126.5,34.3],[126.3,34.55],[126.4,34.9],[126.3,35.2],[126.5,35.55],[126.7,35.95],[126.55,36.25],[126.2,36.6],[126.15,36.95],[126.5,37.0],[126.85,37.05],[126.7,37.3],[126.6,37.5]];
+const P=([lo,la])=>[(lo-125.6)*95,(38.75-la)*112];
+function mapSVG(showCand){
+ const land='M'+OUT.map(p=>P(p).map(v=>v.toFixed(1)).join(' ')).join(' L')+'Z';
+ const dot=(k,d,lab)=>{const[x,y]=P(R[k].ll);const e=R[k].ll[0]>128.9||k==='시화호';
+  return `<circle cx="${x}" cy="${y}" r="${d?12:10}" fill="${d?'#ffc83d':'#2a7fd4'}" stroke="#fff" stroke-width="3"/>${d?`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" fill="#4a3500" font-family="Jua">${lab}</text>`:''}<text x="${e?x-17:x+17}" y="${y+7}" text-anchor="${e?'end':'start'}" font-size="21" font-family="Jua" fill="#13283d" stroke="#fff" stroke-width="5" paint-order="stroke">${k}</text>`};
+ let m='';
+ if(showCand){const s=cur();(s.reg?[s.reg]:s.opts.map(o=>o.k)).forEach(k=>{if(!st.done.some(d=>d.k===k))m+=dot(k,0)})}
+ const seen=new Set();st.done.forEach(d=>{if(seen.has(d.k))return;seen.add(d.k);m+=dot(d.k,1,st.done.filter(x=>x.k===d.k).map(x=>x.n).join('·'))});
+ return `<svg viewBox="0 0 400 650" role="img" aria-label="대한민국 간략 지도"><rect width="400" height="650" rx="20" fill="#d4ecfb"/><path d="${land}" fill="#a9d68a" stroke="#6aa356" stroke-width="2" stroke-linejoin="round"/><ellipse cx="90" cy="600" rx="40" ry="19" fill="#a9d68a" stroke="#6aa356" stroke-width="2"/>${m}</svg>`}
+function hud(){$('#money').textContent=won(st.money);$('#env').textContent=st.env;$('#envbar').style.width=st.env+'%';$('#step').textContent=st.ph==='intro'?'준비':st.ph==='end'?'완료':`${st.i+1} / ${ST.length} 단계`}
+
+/* ---------- 화면 ---------- */
+const V={},M={};
+V.intro=()=>`<div class="card center"><div class="era">4학년 사회</div><h2 class="big">지역 개발 회사의 사장이 되어 보세요!</h2>
+<p class="lead">시작 자금 <b>1억 원</b>을 들고 1960년대부터 오늘날까지 시간 여행을 떠나요. 사업에 알맞은 환경을 가진 지역을 찾아 투자하세요.</p>
+${pic('plain:paddy,river,houses')}
+<ul class="rules"><li><b>성공하면</b>투자금을 돌려받고 수익을 벌어요.</li><li><b>실패하면</b>투자금의 25%를 잃어요(기회비용). 다시 도전할 수 있어요.</li><li><b>빈칸 퀴즈</b>지역의 변화 문장을 한 번에 맞히면 한 칸에 200만 원!</li><li><b>환경 점수</b>개발 방향을 잘 고르면 환경 점수가 올라가요.</li></ul>
+<div class="row"><button class="btn gold" data-act="start">시간 여행 시작하기</button></div></div>`;
+V.chapter=()=>{const s=cur();return `<div class="card center"><div class="era">PART ${s.part}</div><h2 class="big">${PARTS[s.part]}</h2><p class="lead">${CHAP[s.part]}</p><div class="map">${mapSVG(false)}</div><div class="row"><button class="btn gold" data-act="tostory">이야기 시작하기</button></div></div>`};
+V.story=()=>{const s=cur();return `<div class="card center"><div class="era">지금은 ${s.year}입니다</div><h2 class="big">${s.title}</h2><p class="lead">${s.need}</p>${pic(s.pic)}<p class="ask">${s.ask}</p><button class="btn gold" data-act="fund">투자금 받기</button></div>`};
+V.cards=()=>{const s=cur(),os=optsOf(s);return `<div class="card"><div class="qhead"><span class="era" style="margin:0;font-size:20px">${s.year}</span><span class="chip-s">${s.title}</span><span class="chip-s">투자금 ${won(s.invest)}</span></div>
+<h2 class="big center">${s.ask}</h2>
+<div class="opts">${st.order.map(i=>{const o=os[i],f=st.failed.includes(i);return `<article class="opt ${f?'out':''}">${pic(o.sc,o.q)}<div class="ob"><div class="oh"><h3>${o.name}</h3><span class="tag">${o.tag}</span></div><p class="sub">${o.sub}</p><ul>${o.feats.map(t=>`<li>${t}</li>`).join('')}</ul><button class="btn" data-act="pick" data-i="${i}" ${f?'disabled':''}>${f?'이미 실패한 곳':s.part==='C'?'이 방법으로 투자하기':'여기에 투자하기'}</button></div>${f?'<span class="stamp">실패</span>':''}</article>`}).join('')}</div></div>`};
+V.ba=()=>{const s=cur(),o=okOpt(s),nm=s.reg||o.name;return `<div class="card center"><div class="era">${s.before[0]} → ${s.after[0]}</div><h2 class="big">${nm}${josa(nm)} 어떻게 바뀌었을까요?</h2>
+<div class="ba"><div>${pic(s.before[1],s.bq)}<div class="cap">${s.before[0]}</div></div><span class="arr">→</span><div>${pic(s.after[1],s.aq)}<div class="cap">${s.after[0]}</div></div></div>
+<p class="lead">바뀐 모습을 문장으로 알아보고, 빈칸을 채워 보너스를 받으세요!</p><div class="row"><button class="btn gold" data-act="tosent">변화 알아보기</button></div></div>`};
+V.sent=()=>{const s=cur(),[t,txt]=s.sent[st.k],q=st.q;let n=0;const done=q.b.every(b=>b.f);
+ const html=txt.replace(/\{([^}]+)\}/g,()=>{const b=q.b[n],id=n++;const c=!b.f&&q.b.findIndex(x=>!x.f)===id;return `<span class="blank ${b.f?'f':''} ${c?'cur':''} ${c&&q.shake?'shake':''}">${b.f?b.a:'?'}</span>`});
+ return `<div class="card center"><div class="qhead"><span class="lbl ${t}">${t==='s'?'지역의 변화':t==='p'?'좋아진 점':'문제점'}</span><span class="chip-s">${s.reg||okOpt(s).name} · ${st.k+1} / ${s.sent.length}</span></div>
+<p class="sentence">${html}</p>
+${done?`<div class="good">${q.b.some(b=>b.miss)?'완성했어요!':'정답! 보너스 +'+won(BONUS*q.b.length)}</div><div class="row"><button class="btn gold" data-act="nextsent">${st.k+1<s.sent.length?'다음 문장':'개발 방향 정하기'}</button></div>`
+ :`<p class="tip">빈칸에 들어갈 알맞은 낱말을 고르세요.</p><div class="chips">${q.ch.map(w=>`<button class="chip" data-act="chip" data-w="${w}">${w}</button>`).join('')}</div>`}
+<div class="dots">${s.sent.map((_,i)=>`<i class="${i<=st.k?'on':''}"></i>`).join('')}</div></div>`};
+V.env=()=>{const s=cur();return `<div class="card center"><div class="alert">그런데 고민이 생겼어요!</div><h2 class="big" style="margin-top:10px">${s.envQ}</h2><p class="tip">돈과 환경을 함께 생각해서 골라 보세요. 결과는 고른 뒤에 나와요.</p>
+<div class="eo">${st.eord.map(i=>`<button data-act="envpick" data-i="${i}">${s.envO[i].t}</button>`).join('')}</div></div>`};
+function rank(){const e=st.env;return e>=80?['지속 가능 개발왕','자연환경을 잘 살피고, 환경까지 지키며 개발했어요.']:e>=60?['균형 잡힌 개발 전문가','돈과 환경을 함께 생각하려고 노력했어요.']:e>=40?['환경을 조금 더 생각할 개발자','돈은 벌었지만 환경 문제를 더 살펴야 해요.']:['돈만 아는 개발자','돈은 벌었지만 환경이 많이 망가졌어요. 미래 세대는 어떻게 될까요?']}
+V.end=()=>{const[t,d]=rank();return `<div class="card"><div class="center"><div class="era">최종 결과</div><h2 class="big">${t}</h2><p class="lead">${d}</p></div>
+<div class="stats"><div><span>최종 자산</span><b>${won(st.money)}</b></div><div><span>번 돈</span><b class="${st.money>=START?'plus':'minus'}">${swon(st.money-START)}</b></div><div><span>환경 점수</span><b>${st.env} / 100</b></div><div><span>빈칸 보너스</span><b>${won(st.bonusAll)}</b></div><div><span>실패 횟수</span><b>${st.fails}번</b></div></div>
+<div class="map">${mapSVG(false)}</div>
+<h3 class="sec">나의 개발 기록</h3>
+<table class="stack"><thead><tr><th>시기</th><th>지역</th><th>사업</th><th>내가 고른 방법</th><th>환경</th></tr></thead><tbody>${st.log.map(l=>`<tr><td data-l="시기">${l.y}</td><td data-l="지역">${l.r}</td><td data-l="사업">${l.t}</td><td data-l="고른 방법">${l.c}</td><td class="n ${l.e<0?'minus':'plus'}" data-l="환경">${sg(l.e)}</td></tr>`).join('')}</tbody></table>
+<h3 class="sec">환경을 이용하는 올바른 태도</h3>
+<ul class="att"><li>지역의 <b>자연환경</b>(들, 산, 바다, 날씨)과 <b>인문환경</b>(교통, 인구, 시설)을 잘 살펴 알맞게 이용해요.</li><li>개발하면 생기는 <b>좋은 점</b>과 <b>문제점</b>을 함께 생각해요.</li><li>문제가 생기면 고치고 <b>보완하는 방법</b>을 찾아요.</li><li>지금의 우리뿐 아니라 <b>미래 세대</b>도 환경을 누릴 수 있게 지켜요(지속 가능한 개발).</li></ul>
+<h3 class="sec">한 줄 생각 쓰기</h3><p class="tip">환경을 이용할 때 꼭 지켜야 할 태도를 내 말로 써 보세요. (저장되지 않아요)</p><textarea aria-label="한 줄 생각"></textarea>
+<div class="row"><button class="btn" data-act="restart">처음부터 다시 하기</button></div></div>`};
+
+M.fund=()=>{const s=cur();return `<div class="era">${s.year}</div><div class="coin">투자금 ${won(s.invest)} 지급!!</div><p class="why">${s.title} 사업을 맡게 되었어요.</p>
+<div class="terms"><div class="p"><span>성공하면</span><b class="plus">+${won(s.profit)} 수익!</b></div><div class="m"><span>실패하면</span><b class="minus">-${won(s.invest*RATE)} 손해!!</b></div></div>
+<div class="row"><button class="btn gold" data-act="tocards">투자 시작하기</button></div>`};
+M.result=()=>{const s=cur(),o=st.last.o;
+ if(o.ok)return `<div class="banner ok">투자 성공!</div><h3 style="font-size:28px">${o.name}</h3><p class="why">${s.win}</p>
+<div class="ledger"><div><span>투자한 돈</span><b>${won(s.invest)}</b></div><div><span>돌려받은 돈</span><b>${won(s.invest+s.profit)}</b></div><div><span>번 돈</span><b class="plus">+${won(s.profit)}</b></div></div>
+<div class="row"><button class="btn gold" data-act="toba">${s.reg||o.name}의 변화 보러 가기</button></div>`;
+ return `<div class="banner no">투자 실패…</div><h3 style="font-size:28px">${o.name}</h3><p class="why">${o.why}</p>
+<div class="ledger"><div><span>투자한 돈</span><b>${won(s.invest)}</b></div><div><span>돌려받은 돈</span><b>${won(s.invest-st.last.loss)}</b></div><div><span>잃은 돈</span><b class="minus">-${won(st.last.loss)}</b></div>${o.envFail?`<div><span>환경 점수</span><b class="minus">-${o.envFail}</b></div>`:''}</div>
+<p class="tip">알맞은 곳을 골랐다면 벌 수 있었던 돈과 시간을 잃었어요. 이것을 <b>기회비용</b>이라고 해요.</p>
+<div class="row"><button class="btn" data-act="retry">다시 골라 보기</button></div>`};
+M.envres=()=>{const s=cur(),o=s.envO[st.last.e];return `<div class="banner ${o.e>=0?'ok':'no'}" style="font-size:clamp(30px,5vw,42px)">${o.e>=10?'환경을 지켰어요!':o.e>=0?'조금 아쉬워요':'환경이 아파요…'}</div>
+<p class="tip">내 선택: ${o.t}</p><p class="why">${o.fb}</p>
+<div class="deltas"><span class="${o.m<0?'minus':o.m>0?'plus':''}">자산 ${swon(o.m)}</span><span class="${o.e<0?'minus':'plus'}">환경 ${sg(o.e)}</span></div>
+<div class="row"><button class="btn gold" data-act="next">${st.i+1<ST.length?'다음 시대로 →':'최종 결과 보기'}</button></div>`};
+M.map=()=>`<h3 style="font-size:30px">내 개발 지도</h3><p class="tip">금색은 개발에 성공한 곳(숫자는 단계), 파란색은 지금 고를 수 있는 곳이에요.</p><div class="map">${mapSVG(st.ph==='cards')}</div><div class="row"><button class="btn ghost" data-act="close">닫기</button></div>`;
+
+function render(top=true){hud();$('#game').innerHTML=V[st.ph]();$('#modal').innerHTML=st.modal?`<div class="ov" data-act="ovclick"><div class="mo" role="dialog" aria-modal="true">${M[st.modal]()}</div></div>`:'';
+ if(st.modal){const b=$('#modal .mo .btn');if(b)b.focus()}
+ if(top&&!st.modal)window.scrollTo({top:0,behavior:'auto'})}
+
+/* ---------- 동작 ---------- */
+const A={
+ start(){goStage();render()},
+ restart(){reset();render()},
+ map(){if(st.ph==='intro')return;st.prevModal=st.modal;st.modal='map';render(false)},
+ close(){st.modal=st.prevModal||null;st.prevModal=null;render(false)},
+ ovclick(el,e){if(e.target===el&&st.modal==='map')A.close()},
+ tostory(){st.ph='story';render()},
+ fund(){st.modal='fund';render(false)},
+ tocards(){st.modal=null;st.ph='cards';render()},
+ pick(el){const s=cur(),i=+el.dataset.i,o=optsOf(s)[i];
+  if(st.money<s.invest)addMoney(s.invest-st.money,'정부 지원금');
+  if(o.ok){addMoney(s.profit,'투자 성공');st.last={o};st.done.push({k:s.reg||o.k,n:st.i+1})}
+  else{const l=Math.round(s.invest*RATE);addMoney(-l,'투자 실패');if(o.envFail)addEnv(-o.envFail);st.failed.push(i);st.fails++;st.last={o,loss:l}}
+  st.modal='result';render(false)},
+ retry(){st.modal=null;render(false)},
+ toba(){st.modal=null;st.ph='ba';render()},
+ tosent(){st.k=0;setSent();st.ph='sent';render()},
+ chip(el){const q=st.q,b=q.b.find(x=>!x.f);if(!b)return;
+  if(el.dataset.w===b.a){b.f=true;q.shake=false;if(!b.miss){addMoney(BONUS,'빈칸 보너스');st.bonusAll+=BONUS}}
+  else{b.miss=true;q.shake=true;toast('다시 생각해 보세요','m')}
+  render(false)},
+ nextsent(){const s=cur();if(st.k+1<s.sent.length){st.k++;setSent();render()}else{st.eord=shuffle([0,1,2]);st.ph='env';render()}},
+ envpick(el){const s=cur(),i=+el.dataset.i,o=s.envO[i];addMoney(o.m);addEnv(o.e);st.last={e:i};
+  const ok=okOpt(s);st.log.push({y:s.year,r:s.reg||ok.name,t:s.title+(s.reg?' · '+ok.name:''),c:o.t,e:o.e});st.modal='envres';render(false)},
+ next(){st.modal=null;st.i++;if(st.i>=ST.length)st.ph='end';else goStage();render()}
+};
+function setSent(){const s=cur(),txt=s.sent[st.k][1],b=[];txt.replace(/\{([^}]+)\}/g,(_,a)=>b.push({a,f:false,miss:false}));
+ const own=b.map(x=>x.a);const pool=shuffle([...s.dis,...s.sent.flatMap(x=>[...x[1].matchAll(/\{([^}]+)\}/g)].map(m=>m[1]))].filter(w=>!own.includes(w)));
+ st.q={b,shake:false,ch:shuffle([...own,...pool.slice(0,Math.max(2,4-own.length))])}}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;A[el.dataset.act](el,e)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st.modal==='map')A.close()});
+reset();render(false);
+}
+</script>
+</body>
+</html>
